@@ -7,11 +7,10 @@ import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import Code from "../components/CodeEditor";
 import GitHubButton from 'react-github-btn';
-
 import { Routes } from "../routes";
 import ThemesbergLogoIcon from "../assets/img/themesberg.svg";
 import ThemesbergLogo from "../assets/img/themesberg-logo.svg";
-import MockupPresentation from "../assets/img/mockup-presentation.png";
+import Mockuptation from "../assets/img/mockup-tation.png";
 import ReactHero from "../assets/img/technologies/react-hero-logo.svg";
 import MapboxImg from "../assets/img/mockup-map-presentation.png";
 import CalendarImg from "../assets/img/mockup-calendar-presentation.png";
@@ -412,7 +411,7 @@ export default () => {
                     </ListGroup.Item>
                   </ListGroup>
                 </Card.Body>
-                <Button href="https://themewagon.com/themes/volt-react/" target="_blank" variant="primary" className="w-100 m-0 mt-3 mb-3"><FontAwesomeIcon icon={faDownload} className="me-1" /> Download</Button>
+                <Button href="https://themewagon.com/themes/volt-react/" target="_blank" variant="primary" className=" w-100 m-0 mt-3 mb-3"><FontAwesomeIcon icon={faDownload} className="me-1" /> Download</Button>
               </Card>
             </Col>
             <Col xs={12} md={6} lg={4} className="mb-5 mb-lg-0">

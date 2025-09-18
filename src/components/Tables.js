@@ -2,7 +2,7 @@
 import React from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleDown, faAngleUp, faArrowDown, faArrowUp, faEdit, faEllipsisH, faExternalLinkAlt, faEye, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
-import { Col, Row, Nav, Card, Image, Button, Table, Dropdown, ProgressBar, Pagination, ButtonGroup } from '@themesberg/react-bootstrap';
+import { Col, Row, Nav, Card, Image, Button, Table, Dropdown, ProgressBar, Pagination, ButtonGroup, Modal } from '@themesberg/react-bootstrap';
 import { Link } from 'react-router-dom';
 
 import { Routes } from "../routes";
@@ -188,14 +188,51 @@ export const RankingTable = () => {
 };
 
 export const TransactionsTable = () => {
-  const totalTransactions = transactions.length;
+
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const [rows, setRows] = React.useState(transactions);
+  const [showModal, setShowModal] = React.useState(false);
+  const [editData, setEditData] = React.useState(null);
+  const [showAddModal, setShowAddModal] = React.useState(false);
+  const [newData, setNewData] = React.useState({
+    invoiceNumber: '',
+    subscription: '',
+    issueDate: '',
+    dueDate: '',
+    price: '',
+    status: 'Paid'
+  });
+  const itemsPerPage = window.innerWidth < 768 ? 5 : 10;
+  const totalPages = Math.ceil(rows.length / itemsPerPage);
+
+  const paginatedRows = rows.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  const handleDelete = (invoiceNumber) => {
+    setRows(rows.filter(row => row.invoiceNumber !== invoiceNumber));
+  };
+
+  const handleEdit = (row) => {
+    setEditData(row);
+    setShowModal(true);
+  };
+
+  const handleSave = () => {
+    setRows(rows.map(row => row.invoiceNumber === editData.invoiceNumber ? editData : row));
+    setShowModal(false);
+  };
+
+  const handleViewDetails = (row) => {
+    alert(`Details for ${row.invoiceNumber}:\nBill For: ${row.subscription}\nIssue Date: ${row.issueDate}\nDue Date: ${row.dueDate}\nTotal: $${row.price}\nStatus: ${row.status}`);
+  };
 
   const TableRow = (props) => {
     const { invoiceNumber, subscription, price, issueDate, dueDate, status } = props;
     const statusVariant = status === "Paid" ? "success"
       : status === "Due" ? "warning"
         : status === "Canceled" ? "danger" : "primary";
-
     return (
       <tr>
         <td>
@@ -229,24 +266,15 @@ export const TransactionsTable = () => {
           </span>
         </td>
         <td>
-          <Dropdown as={ButtonGroup}>
-            <Dropdown.Toggle as={Button} split variant="link" className="text-dark m-0 p-0">
-              <span className="icon icon-sm">
-                <FontAwesomeIcon icon={faEllipsisH} className="icon-dark" />
-              </span>
-            </Dropdown.Toggle>
-            <Dropdown.Menu>
-              <Dropdown.Item>
-                <FontAwesomeIcon icon={faEye} className="me-2" /> View Details
-              </Dropdown.Item>
-              <Dropdown.Item>
-                <FontAwesomeIcon icon={faEdit} className="me-2" /> Edit
-              </Dropdown.Item>
-              <Dropdown.Item className="text-danger">
-                <FontAwesomeIcon icon={faTrashAlt} className="me-2" /> Remove
-              </Dropdown.Item>
-            </Dropdown.Menu>
-          </Dropdown>
+          <Button variant="info" size="sm" className="me-2" onClick={() => handleViewDetails(props)}>
+            Details
+          </Button>
+          <Button variant="warning" size="sm" className="me-2" onClick={() => handleEdit(props)}>
+            Edit
+          </Button>
+          <Button variant="danger" size="sm" onClick={() => handleDelete(invoiceNumber)}>
+            Delete
+          </Button>
         </td>
       </tr>
     );
@@ -254,6 +282,14 @@ export const TransactionsTable = () => {
 
   return (
     <Card border="light" className="table-wrapper table-responsive shadow-sm">
+      <Card.Header style={{ backgroundColor: '#001f3f', color: 'white' }}>
+        <div className="d-flex justify-content-between align-items-center">
+          <h5 className="mb-0 text-white">Transactions Table</h5>
+          <Button variant="light" onClick={() => setShowAddModal(true)}>
+            Add New
+          </Button>
+        </div>
+      </Card.Header>
       <Card.Body className="pt-0">
         <Table hover className="user-table align-items-center">
           <thead>
@@ -268,79 +304,199 @@ export const TransactionsTable = () => {
             </tr>
           </thead>
           <tbody>
-            {transactions.map(t => <TableRow key={`transaction-${t.invoiceNumber}`} {...t} />)}
+            {paginatedRows.map(t => <TableRow key={`transaction-${t.invoiceNumber}`} {...t} />)}
           </tbody>
         </Table>
         <Card.Footer className="px-3 border-0 d-lg-flex align-items-center justify-content-between">
           <Nav>
             <Pagination className="mb-2 mb-lg-0">
-              <Pagination.Prev>
+              <Pagination.Prev
+                onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                disabled={currentPage === 1}
+              >
                 Previous
               </Pagination.Prev>
-              <Pagination.Item active>1</Pagination.Item>
-              <Pagination.Item>2</Pagination.Item>
-              <Pagination.Item>3</Pagination.Item>
-              <Pagination.Item>4</Pagination.Item>
-              <Pagination.Item>5</Pagination.Item>
-              <Pagination.Next>
+              {[...Array(totalPages)].map((_, i) => (
+                <Pagination.Item
+                  key={i}
+                  active={i + 1 === currentPage}
+                  onClick={() => setCurrentPage(i + 1)}
+                >
+                  {i + 1}
+                </Pagination.Item>
+              ))}
+              <Pagination.Next
+                onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                disabled={currentPage === totalPages}
+              >
                 Next
               </Pagination.Next>
             </Pagination>
           </Nav>
           <small className="fw-bold">
-            Showing <b>{totalTransactions}</b> out of <b>25</b> entries
+            Showing <b>{paginatedRows.length}</b> out of <b>{rows.length}</b> entries
           </small>
+        </Card.Footer>
+        {/* Edit Modal */}
+        <Card.Footer>
+          <Modal show={showModal} onHide={() => setShowModal(false)}>
+            <Modal.Header closeButton>
+              <Modal.Title>Edit Transaction</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              {editData && (
+                <form>
+                  <div className="mb-2">
+                    <label>Bill For</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={editData.subscription}
+                      onChange={e => setEditData({ ...editData, subscription: e.target.value })}
+                    />
+                  </div>
+                  <div className="mb-2">
+                    <label>Issue Date</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      value={editData.issueDate}
+                      onChange={e => setEditData({ ...editData, issueDate: e.target.value })}
+                    />
+                  </div>
+                  <div className="mb-2">
+                    <label>Due Date</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      value={editData.dueDate}
+                      onChange={e => setEditData({ ...editData, dueDate: e.target.value })}
+                    />
+                  </div>
+                  <div className="mb-2">
+                    <label>Total</label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      value={editData.price}
+                      onChange={e => setEditData({ ...editData, price: e.target.value })}
+                    />
+                  </div>
+                  <div className="mb-2">
+                    <label>Status</label>
+                    <select
+                      className="form-control"
+                      value={editData.status}
+                      onChange={e => setEditData({ ...editData, status: e.target.value })}
+                    >
+                      <option>Paid</option>
+                      <option>Due</option>
+                      <option>Canceled</option>
+                    </select>
+                  </div>
+                </form>
+              )}
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={() => setShowModal(false)}>
+                Cancel
+              </Button>
+              <Button variant="primary" onClick={handleSave}>
+                Save Changes
+              </Button>
+            </Modal.Footer>
+          </Modal>
+          {/* Add Modal */}
+          <Modal show={showAddModal} onHide={() => setShowAddModal(false)}>
+            <Modal.Header closeButton>
+              <Modal.Title>Add New Transaction</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <form>
+                <div className="mb-2">
+                  <label>Invoice Number</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={newData.invoiceNumber}
+                    onChange={e => setNewData({ ...newData, invoiceNumber: e.target.value })}
+                  />
+                </div>
+                <div className="mb-2">
+                  <label>Bill For</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={newData.subscription}
+                    onChange={e => setNewData({ ...newData, subscription: e.target.value })}
+                  />
+                </div>
+                <div className="mb-2">
+                  <label>Issue Date</label>
+                  <input
+                    type="date"
+                    className="form-control"
+                    value={newData.issueDate}
+                    onChange={e => setNewData({ ...newData, issueDate: e.target.value })}
+                  />
+                </div>
+                <div className="mb-2">
+                  <label>Due Date</label>
+                  <input
+                    type="date"
+                    className="form-control"
+                    value={newData.dueDate}
+                    onChange={e => setNewData({ ...newData, dueDate: e.target.value })}
+                  />
+                </div>
+                <div className="mb-2">
+                  <label>Total</label>
+                  <input
+                    type="number"
+                    className="form-control"
+                    value={newData.price}
+                    onChange={e => setNewData({ ...newData, price: e.target.value })}
+                  />
+                </div>
+                <div className="mb-2">
+                  <label>Status</label>
+                  <select
+                    className="form-control"
+                    value={newData.status}
+                    onChange={e => setNewData({ ...newData, status: e.target.value })}
+                  >
+                    <option>Paid</option>
+                    <option>Due</option>
+                    <option>Canceled</option>
+                  </select>
+                </div>
+              </form>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={() => setShowAddModal(false)}>
+                Cancel
+              </Button>
+              <Button variant="primary" onClick={() => {
+                setRows([
+                  ...rows,
+                  { ...newData }
+                ]);
+                setShowAddModal(false);
+                setNewData({
+                  invoiceNumber: '',
+                  subscription: '',
+                  issueDate: '',
+                  dueDate: '',
+                  price: '',
+                  status: 'Paid'
+                });
+              }}>
+                Add
+              </Button>
+            </Modal.Footer>
+          </Modal>
         </Card.Footer>
       </Card.Body>
     </Card>
   );
-};
-
-export const CommandsTable = () => {
-  const TableRow = (props) => {
-    const { name, usage = [], description, link } = props;
-
-    return (
-      <tr>
-        <td className="border-0" style={{ width: '5%' }}>
-          <code>{name}</code>
-        </td>
-        <td className="fw-bold border-0" style={{ width: '5%' }}>
-          <ul className="ps-0">
-            {usage.map(u => (
-              <ol key={u} className="ps-0">
-                <code>{u}</code>
-              </ol>
-            ))}
-          </ul>
-        </td>
-        <td className="border-0" style={{ width: '50%' }}>
-          <pre className="m-0 p-0">{description}</pre>
-        </td>
-        <td className="border-0" style={{ width: '40%' }}>
-          <pre><Card.Link href={link} target="_blank">Read More <FontAwesomeIcon icon={faExternalLinkAlt} className="ms-1" /></Card.Link></pre>
-        </td>
-      </tr>
-    );
-  };
-
-  return (
-    <Card border="light" className="shadow-sm">
-      <Card.Body className="p-0">
-        <Table responsive className="table-centered rounded" style={{ whiteSpace: 'pre-wrap', wordWrap: 'break-word' }}>
-          <thead className="thead-light">
-            <tr>
-              <th className="border-0" style={{ width: '5%' }}>Name</th>
-              <th className="border-0" style={{ width: '5%' }}>Usage</th>
-              <th className="border-0" style={{ width: '50%' }}>Description</th>
-              <th className="border-0" style={{ width: '40%' }}>Extra</th>
-            </tr>
-          </thead>
-          <tbody>
-            {commands.map(c => <TableRow key={`command-${c.id}`} {...c} />)}
-          </tbody>
-        </Table>
-      </Card.Body>
-    </Card>
-  );
-};
+}
