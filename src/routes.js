@@ -1,14 +1,16 @@
 
 export const Routes = {
     // pages
-    DashboardOverview: { path: "/" },
+    DashboardOverview: { path: "/dashboard" },
     Transactions: { path: "/transactions" },
+    Recipes: { path: "/recipes" },
+    Challanges: { path: "/challanges" },
     Settings: { path: "/settings" },
     Upgrade: { path: "/upgrade" },
     BootstrapTables: { path: "/tables/bootstrap-tables" },
     Billing: { path: "/examples/billing" },
     Invoice: { path: "/examples/invoice" },
-    Signin: { path: "/examples/sign-in" },
+    Signin: { path: "/" },
     Signup: { path: "/examples/sign-up" },
     ForgotPassword: { path: "/examples/forgot-password" },
     ResetPassword: { path: "/examples/reset-password" },

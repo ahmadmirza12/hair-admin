@@ -1,28 +1,25 @@
-
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleDown, faAngleUp, faArrowDown, faArrowUp, faEdit, faEllipsisH, faExternalLinkAlt, faEye, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
-import { Col, Row, Nav, Card, Image, Button, Table, Dropdown, ProgressBar, Pagination, ButtonGroup, Modal } from '@themesberg/react-bootstrap';
+import { Col, Row, Nav, Card, Image, Button, Table, Dropdown, ProgressBar, Pagination, ButtonGroup, Modal, Spinner, Alert } from '@themesberg/react-bootstrap';
 import { Link } from 'react-router-dom';
-
-import { Routes } from "../routes";
 import { pageVisits, pageTraffic, pageRanking } from "../data/tables";
-import transactions from "../data/transactions";
-import commands from "../data/commands";
+import { get, put, post, del } from "../services/api";
 
 const ValueChange = ({ value, suffix }) => {
   const valueIcon = value < 0 ? faAngleDown : faAngleUp;
   const valueTxtColor = value < 0 ? "text-danger" : "text-success";
 
   return (
-    value ? <span className={valueTxtColor}>
-      <FontAwesomeIcon icon={valueIcon} />
-      <span className="fw-bold ms-1">
-        {Math.abs(value)}{suffix}
+    value ? (
+      <span className={valueTxtColor}>
+        <FontAwesomeIcon icon={valueIcon} />
+        <span className="fw-bold ms-1">{Math.abs(value)}{suffix}</span>
       </span>
-    </span> : "--"
+    ) : "--"
   );
 };
+
 
 export const PageVisitsTable = () => {
   const TableRow = (props) => {
@@ -188,91 +185,149 @@ export const RankingTable = () => {
 };
 
 export const TransactionsTable = () => {
-
-  const [currentPage, setCurrentPage] = React.useState(1);
-  const [rows, setRows] = React.useState(transactions);
-  const [showModal, setShowModal] = React.useState(false);
-  const [editData, setEditData] = React.useState(null);
-  const [showAddModal, setShowAddModal] = React.useState(false);
-  const [newData, setNewData] = React.useState({
-    invoiceNumber: '',
-    subscription: '',
-    issueDate: '',
-    dueDate: '',
-    price: '',
-    status: 'Paid'
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rows, setRows] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [editData, setEditData] = useState(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [detailsData, setDetailsData] = useState(null);
+  const [newData, setNewData] = useState({
+    title: '',
+    content: [''],
+    category: '',
+    isActive: true,
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const getTips = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await get("/admin/tips");
+      const tipsData = response.data?.data?.tips || response.data?.tips || response.data || [];
+      // Ensure each tip has content as an array
+      const processedTips = tipsData.map(tip => ({
+        ...tip,
+        content: Array.isArray(tip.content) ? tip.content : (tip.content ? [tip.content] : [''])
+      }));
+      setRows(processedTips);
+    } catch (error) {
+      setError("Failed to fetch tips. Please try again.");
+      console.error("Error fetching tips:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getTips();
+  }, []);
+
   const itemsPerPage = window.innerWidth < 768 ? 5 : 10;
   const totalPages = Math.ceil(rows.length / itemsPerPage);
+  const paginatedRows = rows.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
-  const paginatedRows = rows.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
-  const handleDelete = (invoiceNumber) => {
-    setRows(rows.filter(row => row.invoiceNumber !== invoiceNumber));
+  const handleDelete = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      await del(`/admin/tips/${id}`);
+      await getTips();
+    } catch (error) {
+      setError("Failed to delete tip. Please try again.");
+      console.error("Error deleting tip:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEdit = (row) => {
-    setEditData(row);
+    // Ensure content is always an array for consistency
+    const contentArray = Array.isArray(row.content) ? row.content : (row.content ? [row.content] : ['']);
+    setEditData({ ...row, content: contentArray });
     setShowModal(true);
   };
 
-  const handleSave = () => {
-    setRows(rows.map(row => row.invoiceNumber === editData.invoiceNumber ? editData : row));
-    setShowModal(false);
+  const handleSave = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await put(`/admin/tips/${editData._id}`, editData);
+      await getTips();
+      setShowModal(false);
+      setEditData(null);
+    } catch (error) {
+      setError("Failed to update tip. Please try again.");
+      console.error("Error updating tip:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleViewDetails = (row) => {
-    alert(`Details for ${row.invoiceNumber}:\nBill For: ${row.subscription}\nIssue Date: ${row.issueDate}\nDue Date: ${row.dueDate}\nTotal: $${row.price}\nStatus: ${row.status}`);
+  const handleViewDetails = async (id) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await get(`/admin/tips/${id}`);
+      const tipData = response.data?.data?.tip || response.data?.tip || response.data || {};
+      // Ensure content is properly handled for display
+      const processedData = {
+        ...tipData,
+        content: Array.isArray(tipData.content) ? tipData.content : (tipData.content ? [tipData.content] : [''])
+      };
+      setDetailsData(processedData);
+      setShowDetailsModal(true);
+    } catch (error) {
+      setError("Failed to fetch tip details. Please try again.");
+      console.error("Error fetching tip details:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const TableRow = (props) => {
-    const { invoiceNumber, subscription, price, issueDate, dueDate, status } = props;
-    const statusVariant = status === "Paid" ? "success"
-      : status === "Due" ? "warning"
-        : status === "Canceled" ? "danger" : "primary";
+  const handleAdd = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await post("/admin/tips", newData);
+      await getTips();
+      setShowAddModal(false);
+      setNewData({ title: '', content: [''], category: '', isActive: true });
+    } catch (error) {
+      setError("Failed to add tip. Please try again.");
+      console.error("Error adding tip:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const TableRow = ({ _id, title, content, category, isActive, createdAt }) => {
     return (
       <tr>
+        <td><span className="fw-normal">{_id}</span></td>
+        <td><span className="fw-normal">{title}</span></td>
+        <td><span className="fw-normal">{category}</span></td>
         <td>
-          <Card.Link as={Link} to={Routes.Invoice.path} className="fw-normal">
-            {invoiceNumber}
-          </Card.Link>
+          <div className="fw-normal" style={{ whiteSpace: 'pre-line', maxHeight: '60px', overflowY: 'auto' }}>
+            {Array.isArray(content) ? content.join('\n') : content}
+          </div>
         </td>
         <td>
-          <span className="fw-normal">
-            {subscription}
+          <span className={`fw-normal text-${isActive ? 'success' : 'danger'}`}>
+            {isActive ? 'Active' : 'Inactive'}
           </span>
         </td>
+        <td><span className="fw-normal">{new Date(createdAt).toLocaleDateString()}</span></td>
         <td>
-          <span className="fw-normal">
-            {issueDate}
-          </span>
-        </td>
-        <td>
-          <span className="fw-normal">
-            {dueDate}
-          </span>
-        </td>
-        <td>
-          <span className="fw-normal">
-            ${parseFloat(price).toFixed(2)}
-          </span>
-        </td>
-        <td>
-          <span className={`fw-normal text-${statusVariant}`}>
-            {status}
-          </span>
-        </td>
-        <td>
-          <Button variant="info" size="sm" className="me-2" onClick={() => handleViewDetails(props)}>
+          <Button variant="info" size="sm" className="me-2" onClick={() => handleViewDetails(_id)}>
             Details
           </Button>
-          <Button variant="warning" size="sm" className="me-2" onClick={() => handleEdit(props)}>
+          <Button variant="warning" size="sm" className="me-2" onClick={() => handleEdit({ _id, title, content, category, isActive, createdAt })}>
             Edit
           </Button>
-          <Button variant="danger" size="sm" onClick={() => handleDelete(invoiceNumber)}>
+          <Button variant="danger" size="sm" onClick={() => handleDelete(_id)}>
             Delete
           </Button>
         </td>
@@ -284,219 +339,224 @@ export const TransactionsTable = () => {
     <Card border="light" className="table-wrapper table-responsive shadow-sm">
       <Card.Header style={{ backgroundColor: '#001f3f', color: 'white' }}>
         <div className="d-flex justify-content-between align-items-center">
-          <h5 className="mb-0 text-white">Transactions Table</h5>
-          <Button variant="light" onClick={() => setShowAddModal(true)}>
+          <h5 className="mb-0 text-white">Tips Table</h5>
+          <Button variant="light" onClick={() => setShowAddModal(true)} disabled={loading}>
             Add New
           </Button>
         </div>
       </Card.Header>
       <Card.Body className="pt-0">
-        <Table hover className="user-table align-items-center">
-          <thead>
-            <tr>
-              <th className="border-bottom">#</th>
-              <th className="border-bottom">Bill For</th>
-              <th className="border-bottom">Issue Date</th>
-              <th className="border-bottom">Due Date</th>
-              <th className="border-bottom">Total</th>
-              <th className="border-bottom">Status</th>
-              <th className="border-bottom">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedRows.map(t => <TableRow key={`transaction-${t.invoiceNumber}`} {...t} />)}
-          </tbody>
-        </Table>
-        <Card.Footer className="px-3 border-0 d-lg-flex align-items-center justify-content-between">
-          <Nav>
-            <Pagination className="mb-2 mb-lg-0">
-              <Pagination.Prev
-                onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                disabled={currentPage === 1}
-              >
-                Previous
-              </Pagination.Prev>
-              {[...Array(totalPages)].map((_, i) => (
-                <Pagination.Item
-                  key={i}
-                  active={i + 1 === currentPage}
-                  onClick={() => setCurrentPage(i + 1)}
-                >
-                  {i + 1}
-                </Pagination.Item>
-              ))}
-              <Pagination.Next
-                onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-                disabled={currentPage === totalPages}
-              >
-                Next
-              </Pagination.Next>
-            </Pagination>
-          </Nav>
-          <small className="fw-bold">
-            Showing <b>{paginatedRows.length}</b> out of <b>{rows.length}</b> entries
-          </small>
-        </Card.Footer>
-        {/* Edit Modal */}
-        <Card.Footer>
-          <Modal show={showModal} onHide={() => setShowModal(false)}>
-            <Modal.Header closeButton>
-              <Modal.Title>Edit Transaction</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
-              {editData && (
-                <form>
-                  <div className="mb-2">
-                    <label>Bill For</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={editData.subscription}
-                      onChange={e => setEditData({ ...editData, subscription: e.target.value })}
-                    />
-                  </div>
-                  <div className="mb-2">
-                    <label>Issue Date</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={editData.issueDate}
-                      onChange={e => setEditData({ ...editData, issueDate: e.target.value })}
-                    />
-                  </div>
-                  <div className="mb-2">
-                    <label>Due Date</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      value={editData.dueDate}
-                      onChange={e => setEditData({ ...editData, dueDate: e.target.value })}
-                    />
-                  </div>
-                  <div className="mb-2">
-                    <label>Total</label>
-                    <input
-                      type="number"
-                      className="form-control"
-                      value={editData.price}
-                      onChange={e => setEditData({ ...editData, price: e.target.value })}
-                    />
-                  </div>
-                  <div className="mb-2">
-                    <label>Status</label>
-                    <select
-                      className="form-control"
-                      value={editData.status}
-                      onChange={e => setEditData({ ...editData, status: e.target.value })}
+        {error && <Alert variant="danger">{error}</Alert>}
+        {loading && <div className="text-center"><Spinner animation="border" /></div>}
+        {!loading && rows.length === 0 && !error && <Alert variant="info">No tips found.</Alert>}
+        {rows.length > 0 && (
+          <>
+            <Table hover className="user-table align-items-center">
+              <thead>
+                <tr>
+                  <th className="border-bottom">#</th>
+                  <th className="border-bottom">Title</th>
+                  <th className="border-bottom">Category</th>
+                  <th className="border-bottom">Content</th>
+                  <th className="border-bottom">Status</th>
+                  <th className="border-bottom">Created At</th>
+                  <th className="border-bottom">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedRows.map(t => <TableRow key={`tip-${t._id}`} {...t} />)}
+              </tbody>
+            </Table>
+            <Card.Footer className="px-3 border-0 d-lg-flex align-items-center justify-content-between">
+              <Nav>
+                <Pagination className="mb-2 mb-lg-0">
+                  <Pagination.Prev
+                    onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                    disabled={currentPage === 1 || loading}
+                  >
+                    Previous
+                  </Pagination.Prev>
+                  {[...Array(totalPages)].map((_, i) => (
+                    <Pagination.Item
+                      key={i}
+                      active={i + 1 === currentPage}
+                      onClick={() => setCurrentPage(i + 1)}
+                      disabled={loading}
                     >
-                      <option>Paid</option>
-                      <option>Due</option>
-                      <option>Canceled</option>
-                    </select>
-                  </div>
-                </form>
-              )}
-            </Modal.Body>
-            <Modal.Footer>
-              <Button variant="secondary" onClick={() => setShowModal(false)}>
-                Cancel
-              </Button>
-              <Button variant="primary" onClick={handleSave}>
-                Save Changes
-              </Button>
-            </Modal.Footer>
-          </Modal>
-          {/* Add Modal */}
-          <Modal show={showAddModal} onHide={() => setShowAddModal(false)}>
-            <Modal.Header closeButton>
-              <Modal.Title>Add New Transaction</Modal.Title>
-            </Modal.Header>
-            <Modal.Body>
+                      {i + 1}
+                    </Pagination.Item>
+                  ))}
+                  <Pagination.Next
+                    onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                    disabled={currentPage === totalPages || loading}
+                  >
+                    Next
+                  </Pagination.Next>
+                </Pagination>
+              </Nav>
+              <small className="fw-bold">
+                Showing <b>{paginatedRows.length}</b> out of <b>{rows.length}</b> entries
+              </small>
+            </Card.Footer>
+          </>
+        )}
+        {/* Edit Modal */}
+        <Modal show={showModal} onHide={() => setShowModal(false)}>
+          <Modal.Header closeButton>
+            <Modal.Title>Edit Tip</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            {editData && (
               <form>
                 <div className="mb-2">
-                  <label>Invoice Number</label>
+                  <label>Title</label>
                   <input
                     type="text"
                     className="form-control"
-                    value={newData.invoiceNumber}
-                    onChange={e => setNewData({ ...newData, invoiceNumber: e.target.value })}
+                    value={editData.title}
+                    onChange={(e) => setEditData({ ...editData, title: e.target.value })}
+                    disabled={loading}
                   />
                 </div>
                 <div className="mb-2">
-                  <label>Bill For</label>
+                  <label>Category</label>
                   <input
                     type="text"
                     className="form-control"
-                    value={newData.subscription}
-                    onChange={e => setNewData({ ...newData, subscription: e.target.value })}
+                    value={editData.category}
+                    onChange={(e) => setEditData({ ...editData, category: e.target.value })}
+                    disabled={loading}
                   />
                 </div>
                 <div className="mb-2">
-                  <label>Issue Date</label>
-                  <input
-                    type="date"
+                  <label>Content</label>
+                  <textarea
                     className="form-control"
-                    value={newData.issueDate}
-                    onChange={e => setNewData({ ...newData, issueDate: e.target.value })}
-                  />
-                </div>
-                <div className="mb-2">
-                  <label>Due Date</label>
-                  <input
-                    type="date"
-                    className="form-control"
-                    value={newData.dueDate}
-                    onChange={e => setNewData({ ...newData, dueDate: e.target.value })}
-                  />
-                </div>
-                <div className="mb-2">
-                  <label>Total</label>
-                  <input
-                    type="number"
-                    className="form-control"
-                    value={newData.price}
-                    onChange={e => setNewData({ ...newData, price: e.target.value })}
+                    rows={4}
+                    value={Array.isArray(editData.content) ? editData.content.join('\n') : editData.content}
+                    onChange={(e) => setEditData({ ...editData, content: e.target.value.split('\n').filter(s => s.trim()) })}
+                    disabled={loading}
                   />
                 </div>
                 <div className="mb-2">
                   <label>Status</label>
                   <select
                     className="form-control"
-                    value={newData.status}
-                    onChange={e => setNewData({ ...newData, status: e.target.value })}
+                    value={editData.isActive ? 'true' : 'false'}
+                    onChange={(e) => setEditData({ ...editData, isActive: e.target.value === 'true' })}
+                    disabled={loading}
                   >
-                    <option>Paid</option>
-                    <option>Due</option>
-                    <option>Canceled</option>
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
                   </select>
                 </div>
               </form>
-            </Modal.Body>
-            <Modal.Footer>
-              <Button variant="secondary" onClick={() => setShowAddModal(false)}>
-                Cancel
-              </Button>
-              <Button variant="primary" onClick={() => {
-                setRows([
-                  ...rows,
-                  { ...newData }
-                ]);
-                setShowAddModal(false);
-                setNewData({
-                  invoiceNumber: '',
-                  subscription: '',
-                  issueDate: '',
-                  dueDate: '',
-                  price: '',
-                  status: 'Paid'
-                });
-              }}>
-                Add
-              </Button>
-            </Modal.Footer>
-          </Modal>
-        </Card.Footer>
+            )}
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowModal(false)} disabled={loading}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleSave} disabled={loading}>
+              {loading ? <Spinner animation="border" size="sm" /> : 'Save Changes'}
+            </Button>
+          </Modal.Footer>
+        </Modal>
+        {/* Add Modal */}
+        <Modal show={showAddModal} onHide={() => setShowAddModal(false)}>
+          <Modal.Header closeButton>
+            <Modal.Title>Add New Tip</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <form>
+              <div className="mb-2">
+                <label>Title</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={newData.title}
+                  onChange={(e) => setNewData({ ...newData, title: e.target.value })}
+                  disabled={loading}
+                />
+              </div>
+              <div className="mb-2">
+                <label>Category</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={newData.category}
+                  onChange={(e) => setNewData({ ...newData, category: e.target.value })}
+                  disabled={loading}
+                />
+              </div>
+              <div className="mb-2">
+                <label>Content</label>
+                <textarea
+                  className="form-control"
+                  rows={4}
+                  value={Array.isArray(newData.content) ? newData.content.join('\n') : newData.content}
+                  onChange={(e) => setNewData({ ...newData, content: e.target.value.split('\n').filter(s => s.trim()) })}
+                  disabled={loading}
+                />
+              </div>
+              <div className="mb-2">
+                <label>Status</label>
+                <select
+                  className="form-control"
+                  value={newData.isActive ? 'true' : 'false'}
+                  onChange={(e) => setNewData({ ...newData, isActive: e.target.value === 'true' })}
+                  disabled={loading}
+                >
+                  <option value="true">Active</option>
+                  <option value="false">Inactive</option>
+                </select>
+              </div>
+            </form>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowAddModal(false)} disabled={loading}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleAdd} disabled={loading}>
+              {loading ? <Spinner animation="border" size="sm" /> : 'Add'}
+            </Button>
+          </Modal.Footer>
+        </Modal>
+        {/* Details Modal */}
+        <Modal show={showDetailsModal} onHide={() => setShowDetailsModal(false)}>
+          <Modal.Header closeButton>
+            <Modal.Title>Tip Details</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            {detailsData && (
+              <>
+                <p><strong>ID:</strong> {detailsData._id}</p>
+                <p><strong>Title:</strong> {detailsData.title}</p>
+                <p><strong>Category:</strong> {detailsData.category}</p>
+                <p><strong>Content:</strong></p>
+                <ul>
+                  {detailsData.content && Array.isArray(detailsData.content)
+                    ? detailsData.content.map((item, index) => (
+                        <li key={index}>{item}</li>
+                      ))
+                    : detailsData.content
+                      ? <li>{String(detailsData.content)}</li>
+                      : <li>No content available</li>
+                  }
+                </ul>
+                <p><strong>Status:</strong> {detailsData.isActive ? 'Active' : 'Inactive'}</p>
+                <p><strong>Created At:</strong> {new Date(detailsData.createdAt).toLocaleString()}</p>
+                <p><strong>Updated At:</strong> {new Date(detailsData.updatedAt).toLocaleString()}</p>
+              </>
+            )}
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowDetailsModal(false)} disabled={loading}>
+              Close
+            </Button>
+          </Modal.Footer>
+        </Modal>
       </Card.Body>
     </Card>
   );
-}
+};

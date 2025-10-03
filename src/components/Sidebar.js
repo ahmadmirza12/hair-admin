@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import SimpleBar from 'simplebar-react';
-import { useLocation } from "react-router-dom";
+import { useLocation, useHistory } from "react-router-dom";
 import { CSSTransition } from 'react-transition-group';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBook, faBoxOpen, faChartPie, faCog, faFileAlt, faHandHoldingUsd, faSignOutAlt, faTable, faTimes } from "@fortawesome/free-solid-svg-icons";
+import { faBook, faBoxOpen, faChartPie, faCog, faFileAlt, faHandHoldingUsd, faSignOutAlt, faTable, faTimes, faLightbulb, faUtensils, faTrophy } from "@fortawesome/free-solid-svg-icons";
 import { Nav, Badge, Image, Button, Dropdown, Accordion, Navbar } from '@themesberg/react-bootstrap';
 import { Link } from 'react-router-dom';
 
@@ -13,11 +13,19 @@ import ProfilePicture from "../assets/img/team/profile-picture-3.jpg";
 
 export default (props = {}) => {
   const location = useLocation();
+  const history = useHistory();
   const { pathname } = location;
   const [show, setShow] = useState(false);
   const showClass = show ? "show" : "";
 
   const onCollapse = () => setShow(!show);
+
+  const handleLogout = () => {
+    // Remove token from localStorage
+    localStorage.removeItem("token");
+    // Navigate to sign-in page
+    history.push(Routes.Signin.path);
+  };
 
   const CollapsableNavItem = (props) => {
     const { eventKey, title, icon, children = null } = props;
@@ -85,7 +93,7 @@ export default (props = {}) => {
                 </div>
                 <div className="d-block">
                   <h6>Hi, Jane</h6>
-                  <Button as={Link} variant="secondary" size="xs" to={Routes.Signin.path} className="text-dark">
+                  <Button variant="secondary" size="xs" onClick={handleLogout} className="text-dark">
                     <FontAwesomeIcon icon={faSignOutAlt} className="me-2" /> Sign Out
                   </Button>
                 </div>
@@ -95,18 +103,29 @@ export default (props = {}) => {
               </Nav.Link>
             </div>
             <div className="mb-4 px-2">
-              <h5 className="text-white fw-bold"> Texture Admin Plan </h5>
+              <h5 className="text-white fw-bold"> Hairdresser Admin  </h5>
             </div>
 
             <Nav className="flex-column pt-3 pt-md-0">
-              <NavItem title="Overview" link={Routes.DashboardOverview.path} icon={faChartPie} />
-              <NavItem title="Transactions" icon={faHandHoldingUsd} link={Routes.Transactions.path} />
-              <NavItem title="Settings" icon={faCog} link={Routes.Settings.path} />
+              <NavItem title="Dashboard" link={Routes.DashboardOverview.path} icon={faChartPie} />
+              <NavItem title="Tips" icon={faLightbulb} link={Routes.Transactions.path} />
+              <NavItem title="Recipes" icon={faUtensils} link={Routes.Recipes.path} />
+              <NavItem title="Challanges" icon={faTrophy} link={Routes.Challanges.path} />
+              {/* <NavItem title="Settings" icon={faCog} link={Routes.Settings.path} /> */}
 
-              <CollapsableNavItem eventKey="tables/" title="Tables" icon={faTable}>
+              <Nav.Item onClick={() => { handleLogout(); setShow(false); }}>
+                <Nav.Link className="d-flex justify-content-start align-items-center">
+                  <span>
+                    <span className="sidebar-icon"><FontAwesomeIcon icon={faSignOutAlt} /></span>
+                    <span className="sidebar-text">Sign Out</span>
+                  </span>
+                </Nav.Link>
+              </Nav.Item>
+
+              {/* <CollapsableNavItem eventKey="tables/" title="Tables" icon={faTable}>
                 <NavItem title="Bootstrap Table" link={Routes.BootstrapTables.path} />
-              </CollapsableNavItem>
-
+              </CollapsableNavItem> */}
+{/* 
               <CollapsableNavItem eventKey="examples/" title="Page Examples" icon={faFileAlt}>
                 <NavItem title="Sign In" link={Routes.Signin.path} />
                 <NavItem title="Sign Up" link={Routes.Signup.path} />
@@ -115,7 +134,8 @@ export default (props = {}) => {
                 <NavItem title="Lock" link={Routes.Lock.path} />
                 <NavItem title="404 Not Found" link={Routes.NotFound.path} />
                 <NavItem title="500 Server Error" link={Routes.ServerError.path} />
-              </CollapsableNavItem>
+
+              </CollapsableNavItem> */}
 
               <Dropdown.Divider className="my-3 border-indigo" />
             </Nav>
