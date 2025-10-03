@@ -1,15 +1,14 @@
-
 export const Routes = {
     // pages
     DashboardOverview: { path: "/dashboard" },
     Transactions: { path: "/transactions" },
+    
     Recipes: { path: "/recipes" },
     Challanges: { path: "/challanges" },
+    ChallengeWeeks: { path: "/challenge-weeks" },
     Settings: { path: "/settings" },
     Upgrade: { path: "/upgrade" },
     BootstrapTables: { path: "/tables/bootstrap-tables" },
-    Billing: { path: "/examples/billing" },
-    Invoice: { path: "/examples/invoice" },
     Signin: { path: "/" },
     Signup: { path: "/examples/sign-up" },
     ForgotPassword: { path: "/examples/forgot-password" },
@@ -31,7 +30,6 @@ export const Routes = {
     Accordions: { path: "/components/accordions" },
     Alerts: { path: "/components/alerts" },
     Badges: { path: "/components/badges" },
-    Widgets: { path: "/widgets" },
     Breadcrumbs: { path: "/components/breadcrumbs" },
     Buttons: { path: "/components/buttons" },
     Forms: { path: "/components/forms" },
@@ -44,6 +42,5 @@ export const Routes = {
     Tables: { path: "/components/tables" },
     Tabs: { path: "/components/tabs" },
     Tooltips: { path: "/components/tooltips" },
-    Toasts: { path: "/components/toasts" },
-    WidgetsComponent: { path: "/components/widgets" }
+    Toasts: { path: "/components/toasts" }
 };

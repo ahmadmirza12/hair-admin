@@ -103,7 +103,7 @@ export default (props = {}) => {
               </Nav.Link>
             </div>
             <div className="mb-4 px-2">
-              <h5 className="text-white fw-bold"> Hairdresser Admin  </h5>
+              <h5 className="text-white fw-bold"> Hair Dresser Admin  </h5>
             </div>
 
             <Nav className="flex-column pt-3 pt-md-0">
@@ -111,6 +111,7 @@ export default (props = {}) => {
               <NavItem title="Tips" icon={faLightbulb} link={Routes.Transactions.path} />
               <NavItem title="Recipes" icon={faUtensils} link={Routes.Recipes.path} />
               <NavItem title="Challanges" icon={faTrophy} link={Routes.Challanges.path} />
+              {/* <NavItem title="Challenge Weeks" icon={faBook} link={Routes.ChallengeWeeks.path} /> */}
               {/* <NavItem title="Settings" icon={faCog} link={Routes.Settings.path} /> */}
 
               <Nav.Item onClick={() => { handleLogout(); setShow(false); }}>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faAngleDown, faAngleUp, faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons';
-import { Col, Row, Nav, Card, Image, Button, Table, ProgressBar, Pagination, Modal, Spinner, Alert } from '@themesberg/react-bootstrap';
+import { Col, Row, Nav, Card, Image, Button, Table, ProgressBar, Pagination, Modal, Spinner, Alert, Tabs, Tab } from '@themesberg/react-bootstrap';
 import { pageVisits, pageTraffic, pageRanking } from "../data/tables";
 import { get, put, post, del } from "../services/api";
 import DatePicker from "react-datepicker";

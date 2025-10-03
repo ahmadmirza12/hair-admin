@@ -16,8 +16,8 @@ import ResetPassword from "./examples/ResetPassword";
 import Lock from "./examples/Lock";
 import NotFoundPage from "./examples/NotFound";
 import ServerError from "./examples/ServerError";
-
-// documentation pages
+import challanges from './challanges';
+import challengeWeeks from './challengeWeeks';
 import DocsOverview from "./documentation/DocsOverview";
 import DocsDownload from "./documentation/DocsDownload";
 import DocsQuickStart from "./documentation/DocsQuickStart";
@@ -48,7 +48,6 @@ import Tables from "./components/Tables";
 import Tabs from "./components/Tabs";
 import Tooltips from "./components/Tooltips";
 import Toasts from "./components/Toasts";
-import challanges from './challanges';
 
 const RouteWithLoader = ({ component: Component, ...rest }) => {
   const [loaded, setLoaded] = useState(false);
@@ -116,6 +115,7 @@ export default () => (
     <RouteWithSidebar exact path={Routes.Transactions.path} component={Transactions} />
     <RouteWithSidebar exact path={Routes.Recipes.path} component={recipes} />
     <RouteWithSidebar exact path={Routes.Challanges.path} component={challanges} />
+    <RouteWithSidebar exact path={Routes.ChallengeWeeks.path} component={challengeWeeks} />
     <RouteWithSidebar exact path={Routes.Settings.path} component={Settings} />
     <RouteWithSidebar exact path={Routes.BootstrapTables.path} component={BootstrapTables} />
 
