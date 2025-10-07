@@ -849,45 +849,175 @@ export const RecipesTable = () => {
 
         {/* Details Modal */}
         <Modal show={showDetailsModal} onHide={() => setShowDetailsModal(false)} size="lg">
-          <Modal.Header closeButton>
-            <Modal.Title>Recipe Details</Modal.Title>
+          <Modal.Header closeButton style={{ backgroundColor: "#001f3f", color: "white" }}>
+            <Modal.Title className="d-flex align-items-center">
+              <i className="fas fa-utensils me-2"></i>
+              Recipe Details
+            </Modal.Title>
           </Modal.Header>
-          <Modal.Body>
+          <Modal.Body style={{ backgroundColor: "#f8f9fa" }}>
             {detailsData && (
-              <>
-                <p><strong>ID:</strong> {detailsData._id}</p>
-                <p><strong>Title:</strong> {detailsData.title}</p>
-                <p><strong>Description:</strong> {detailsData.description}</p>
-                <p><strong>Image:</strong> <img src={detailsData.image} alt="Recipe" style={{ width: '100px', height: '100px', objectFit: 'cover' }} /></p>
-                <p><strong>Video URL:</strong> {detailsData.videoUrl}</p>
-                <p><strong>Ingredients:</strong></p>
-                <ul>
-                  {Array.isArray(detailsData.ingredients) ? detailsData.ingredients.map((ing, index) => (
-                    <li key={index}>{ing.title}: {ing.quantity}</li>
-                  )) : <li>No ingredients</li>}
-                </ul>
-                <p><strong>Steps:</strong></p>
-                <ol>
-                  {Array.isArray(detailsData.steps) ? detailsData.steps.map((step, index) => (
-                    <li key={index}>{step}</li>
-                  )) : <li>No steps</li>}
-                </ol>
-                <p><strong>Benefits:</strong></p>
-                <ul>
-                  {Array.isArray(detailsData.benefits) ? detailsData.benefits.map((ben, index) => (
-                    <li key={index}>{ben}</li>
-                  )) : <li>No benefits</li>}
-                </ul>
-                <p><strong>Week Start Date:</strong> {new Date(detailsData.weekStartDate).toLocaleDateString()}</p>
-                <p><strong>Week End Date:</strong> {new Date(detailsData.weekEndDate).toLocaleDateString()}</p>
-                <p><strong>Status:</strong> {detailsData.isActive ? 'Active' : 'Inactive'}</p>
-                <p><strong>Created By:</strong> {detailsData.createdBy?.name} ({detailsData.createdBy?.email})</p>
-                <p><strong>Created At:</strong> {new Date(detailsData.createdAt).toLocaleString()}</p>
-                <p><strong>Updated At:</strong> {new Date(detailsData.updatedAt).toLocaleString()}</p>
-              </>
+              <div className="recipe-details-container">
+                {/* Header Section */}
+                <div className=" mb-4 p-3" style={{ backgroundColor: "white", borderRadius: "10px", boxShadow: "0 2px 4px rgba(0,0,0,0.1)" }}>
+                  <h3 className="mb-2" style={{ color: "#001f3f" }}>{detailsData.title}</h3>
+                  <p className="text-muted mb-0">{detailsData.description}</p>
+                </div>
+
+                <div className="row">
+                  {/* Left Column - Main Info */}
+                  <div className="col-md-8">
+                    {/* Recipe Image */}
+                    {detailsData.image && (
+                      <div className="mb-4">
+                        <h5 className="mb-3" style={{ color: "#001f3f" }}>
+                          <i className="fas fa-image me-2"></i>Recipe Image
+                        </h5>
+                        <div>
+                          <img
+                            src={detailsData.image}
+                            alt="Recipe"
+                            style={{
+                              width: '200px',
+                              height: '200px',
+                              objectFit: 'cover',
+                              borderRadius: '10px',
+                              boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Video URL */}
+                    {detailsData.videoUrl && (
+                      <div className="mb-4">
+                        <h5 className="mb-3" style={{ color: "#001f3f" }}>
+                          <i className="fab fa-youtube me-2"></i>Video Tutorial
+                        </h5>
+                        <div style={{ backgroundColor: "#e3f2fd", padding: "10px", borderRadius: "8px", borderLeft: "4px solid #2196f3" }}>
+                          <a href={detailsData.videoUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#1976d2", textDecoration: "none" }}>
+                            <i className="fas fa-external-link-alt me-2"></i>
+                            {detailsData.videoUrl}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Ingredients */}
+                    <div className="mb-4">
+                      <h5 className="mb-3" style={{ color: "#001f3f" }}>
+                        <i className="fas fa-list-ul me-2"></i>Ingredients
+                      </h5>
+                      <div style={{ backgroundColor: "white", padding: "15px", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.05)" }}>
+                        {Array.isArray(detailsData.ingredients) && detailsData.ingredients.length > 0 ? (
+                          <div className="row">
+                            {detailsData.ingredients.map((ing, index) => (
+                              <div key={index} className="col-md-6 mb-2">
+                                <div style={{ backgroundColor: "#f8f9fa", padding: "8px 12px", borderRadius: "6px", borderLeft: "3px solid #28a745" }}>
+                                  <strong>{ing.title}:</strong> {ing.quantity}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-muted mb-0">No ingredients listed</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Steps */}
+                    <div className="mb-4">
+                      <h5 className="mb-3" style={{ color: "#001f3f" }}>
+                        <i className="fas fa-list-ol me-2"></i>Instructions
+                      </h5>
+                      <div style={{ backgroundColor: "white", padding: "15px", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.05)" }}>
+                        {Array.isArray(detailsData.steps) && detailsData.steps.length > 0 ? (
+                          <ol style={{ paddingLeft: "20px" }}>
+                            {detailsData.steps.map((step, index) => (
+                              <li key={index} style={{ marginBottom: "10px", lineHeight: "1.6" }}>
+                                {step}
+                              </li>
+                            ))}
+                          </ol>
+                        ) : (
+                          <p className="text-muted mb-0">No instructions available</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Benefits */}
+                    <div className="mb-4">
+                      <h5 className="mb-3" style={{ color: "#001f3f" }}>
+                        <i className="fas fa-star me-2"></i>Benefits
+                      </h5>
+                      <div style={{ backgroundColor: "white", padding: "15px", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.05)" }}>
+                        {Array.isArray(detailsData.benefits) && detailsData.benefits.length > 0 ? (
+                          <ul style={{ paddingLeft: "20px" }}>
+                            {detailsData.benefits.map((benefit, index) => (
+                              <li key={index} style={{ marginBottom: "8px", lineHeight: "1.6" }}>
+                                {benefit}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-muted mb-0">No benefits listed</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column - Recipe Info */}
+                  <div className="col-md-4">
+                    <div style={{ backgroundColor: "white", padding: "20px", borderRadius: "10px", boxShadow: "0 2px 4px rgba(0,0,0,0.05)" }}>
+                      <h5 className="mb-3" style={{ color: "#001f3f", borderBottom: "2px solid #e9ecef", paddingBottom: "10px" }}>
+                        <i className="fas fa-info-circle me-2"></i>Recipe Information
+                      </h5>
+
+                      <div className="mb-3">
+                        <strong>Week Period:</strong><br />
+                        <span style={{ fontSize: "14px", color: "#6c757d" }}>
+                          {new Date(detailsData.weekStartDate).toLocaleDateString()} - {new Date(detailsData.weekEndDate).toLocaleDateString()}
+                        </span>
+                      </div>
+
+                      <div className="mb-3">
+                        <strong>Status:</strong><br />
+                        <span className={`badge ${detailsData.isActive ? 'bg-success' : 'bg-secondary'}`} style={{ fontSize: "14px" }}>
+                          {detailsData.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </div>
+
+                      <div className="mb-3">
+                        <strong>Created By:</strong><br />
+                        <span style={{ fontSize: "14px", color: "#6c757d" }}>
+                          {detailsData.createdBy?.name}<br />
+                          <small>{detailsData.createdBy?.email}</small>
+                        </span>
+                      </div>
+
+                      <div className="mb-3">
+                        <strong>Created:</strong><br />
+                        <span style={{ fontSize: "14px", color: "#6c757d" }}>
+                          {new Date(detailsData.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+
+                      <div className="mb-3">
+                        <strong>Last Updated:</strong><br />
+                        <span style={{ fontSize: "14px", color: "#6c757d" }}>
+                          {new Date(detailsData.updatedAt).toLocaleDateString()}
+                        </span>
+                      </div>
+
+                     
+                    </div>
+                  </div>
+                </div>
+              </div>
             )}
           </Modal.Body>
-          <Modal.Footer>
+          <Modal.Footer style={{ backgroundColor: "#f8f9fa", borderTop: "1px solid #dee2e6" }}>
             <Button variant="secondary" onClick={() => setShowDetailsModal(false)} disabled={loading}>
               Close
             </Button>

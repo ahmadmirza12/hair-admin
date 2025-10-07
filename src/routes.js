@@ -5,7 +5,7 @@ export const Routes = {
     
     Recipes: { path: "/recipes" },
     Challanges: { path: "/challanges" },
-    ChallengeWeeks: { path: "/challenge-weeks" },
+    ChallengeWeeks: { path: "/challenge-weeks/:weekId" },
     Settings: { path: "/settings" },
     Upgrade: { path: "/upgrade" },
     BootstrapTables: { path: "/tables/bootstrap-tables" },

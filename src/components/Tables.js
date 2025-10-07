@@ -523,34 +523,103 @@ export const TransactionsTable = () => {
           </Modal.Footer>
         </Modal>
         {/* Details Modal */}
-        <Modal show={showDetailsModal} onHide={() => setShowDetailsModal(false)}>
-          <Modal.Header closeButton>
-            <Modal.Title>Tip Details</Modal.Title>
+        <Modal show={showDetailsModal} onHide={() => setShowDetailsModal(false)} size="lg">
+          <Modal.Header closeButton style={{ backgroundColor: "#001f3f", color: "white" }}>
+            <Modal.Title className="d-flex align-items-center color">
+              {/* <i className="fas fa-lightbulb me-2"></i> */}
+              Tip Details
+            </Modal.Title>
           </Modal.Header>
-          <Modal.Body>
+          <Modal.Body style={{ backgroundColor: "#f8f9fa" }}>
             {detailsData && (
-              <>
-                <p><strong>ID:</strong> {detailsData._id}</p>
-                <p><strong>Title:</strong> {detailsData.title}</p>
-                <p><strong>Category:</strong> {detailsData.category}</p>
-                <p><strong>Content:</strong></p>
-                <ul>
-                  {detailsData.content && Array.isArray(detailsData.content)
-                    ? detailsData.content.map((item, index) => (
-                        <li key={index}>{item}</li>
-                      ))
-                    : detailsData.content
-                      ? <li>{String(detailsData.content)}</li>
-                      : <li>No content available</li>
-                  }
-                </ul>
-                <p><strong>Status:</strong> {detailsData.isActive ? 'Active' : 'Inactive'}</p>
-                <p><strong>Created At:</strong> {new Date(detailsData.createdAt).toLocaleString()}</p>
-                <p><strong>Updated At:</strong> {new Date(detailsData.updatedAt).toLocaleString()}</p>
-              </>
+              <div className="tip-details-container">
+                {/* Header Section */}
+                <div className=" mb-4 p-3" style={{ backgroundColor: "white", borderRadius: "10px", boxShadow: "0 2px 4px rgba(0,0,0,0.1)" }}>
+                  <h3 className="mb-2" style={{ color: "#001f3f" }}>{detailsData.title}</h3>
+                  <div className="d-flex align-items-center">
+                    <span className={`badge me-2 ${detailsData.isActive ? 'bg-success' : 'bg-secondary'}`} style={{ fontSize: "12px" }}>
+                      {detailsData.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                    <small className="text-muted">Category: {detailsData.category}</small>
+                  </div>
+                </div>
+
+                <div className="row">
+                  {/* Left Column - Main Content */}
+                  <div className="col-md-8">
+                    {/* Tip Content */}
+                    <div className="mb-4">
+                      <h5 className="mb-3" style={{ color: "#001f3f" }}>
+                        <i className="fas fa-list-ul me-2"></i>Content
+                      </h5>
+                      <div style={{ backgroundColor: "white", padding: "15px", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.05)" }}>
+                        {detailsData.content && Array.isArray(detailsData.content) && detailsData.content.length > 0 ? (
+                          <ul style={{ paddingLeft: "20px" }}>
+                            {detailsData.content.map((item, index) => (
+                              <li key={index} style={{ marginBottom: "8px", lineHeight: "1.6" }}>
+                                {item}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : detailsData.content ? (
+                          <div style={{ backgroundColor: "#f8f9fa", padding: "12px", borderRadius: "6px", borderLeft: "4px solid #ffc107" }}>
+                            <p className="mb-0">{String(detailsData.content)}</p>
+                          </div>
+                        ) : (
+                          <p className="text-muted mb-0">No content available</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Category Info */}
+                    <div className="mb-4">
+                      <h5 className="mb-3" style={{ color: "#001f3f" }}>
+                        <i className="fas fa-tag me-2"></i>Category Information
+                      </h5>
+                      <div style={{ backgroundColor: "white", padding: "15px", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.05)" }}>
+                        <div className="d-flex align-items-center">
+                          <div style={{ backgroundColor: "#e3f2fd", padding: "8px 12px", borderRadius: "6px", borderLeft: "4px solid #2196f3" }}>
+                            <strong style={{ color: "#1976d2" }}>{detailsData.category}</strong>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column - Metadata */}
+                  <div className="col-md-4">
+                    <div style={{ backgroundColor: "white", padding: "20px", borderRadius: "10px", boxShadow: "0 2px 4px rgba(0,0,0,0.05)" }}>
+                      <h5 className="mb-3" style={{ color: "#001f3f", borderBottom: "2px solid #e9ecef", paddingBottom: "10px" }}>
+                        <i className="fas fa-info-circle me-2"></i>Tip Information
+                      </h5>
+
+                      <div className="mb-3">
+                        <strong>Status:</strong><br />
+                        <span className={`badge ${detailsData.isActive ? 'bg-success' : 'bg-secondary'}`} style={{ fontSize: "14px" }}>
+                          {detailsData.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </div>
+
+                      <div className="mb-3">
+                        <strong>Created:</strong><br />
+                        <span style={{ fontSize: "14px", color: "#6c757d" }}>
+                          {new Date(detailsData.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+
+                      <div className="mb-3">
+                        <strong>Last Updated:</strong><br />
+                        <span style={{ fontSize: "14px", color: "#6c757d" }}>
+                          {new Date(detailsData.updatedAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             )}
           </Modal.Body>
-          <Modal.Footer>
+          <Modal.Footer style={{ backgroundColor: "#f8f9fa", borderTop: "1px solid #dee2e6" }}>
             <Button variant="secondary" onClick={() => setShowDetailsModal(false)} disabled={loading}>
               Close
             </Button>
